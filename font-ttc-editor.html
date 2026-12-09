@@ -2045,10 +2045,8 @@ if (!window.opentype) {
     // 字宽统一换算到 A 的单位，方便再叠加间距
     var gA = A.font.glyphs.get(gid0);
     var advA;
-    if (ch === ':') {
-      // 冒号一律沿用 A 自己的窄字宽：中文全角字体的冒号跟数字一样宽，用过来会撑开一大块空白
-      advA = gA && gA.advanceWidth ? gA.advanceWidth : 494;
-    } else if (state.useBWidth) {
+    if (state.useBWidth) {
+      // 完全照搬 B：字形落在哪儿、右边留多少空，冒号也一视同仁
       advA = (g.advanceWidth || 1000) * A.upem / B.upem;
     } else {
       advA = gA && gA.advanceWidth ? gA.advanceWidth : (g.advanceWidth || 1000) * A.upem / B.upem;
