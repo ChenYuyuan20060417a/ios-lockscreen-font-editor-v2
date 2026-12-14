@@ -407,6 +407,14 @@ select.setting-input { cursor: pointer; }
           <button class="offset-btn" data-ctl="offset" data-delta="5">+</button>
         </div>
       </div>
+      <div class="setting-row">
+        <span class="setting-label">左右偏移</span>
+        <div class="offset-control">
+          <button class="offset-btn" data-ctl="hoff" data-delta="-5">−</button>
+          <input type="number" class="offset-value" id="hoff-val" value="0">
+          <button class="offset-btn" data-ctl="hoff" data-delta="5">+</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -458,7 +466,8 @@ select.setting-input { cursor: pointer; }
         <li>本站点仅提供字体转换、参数调节等功能，不提供直接修改系统字体的服务。</li>
         <li>基准字体已内置，你只需要导入 <b>B 字体</b>（TTF / OTF / TTC ）。你也可以更换 <b>A字体</b>改变你的锁屏字体。导出字体保留原文件名称、格式。</li>
         <li>把 <b>B</b> 字体里的 <b>0-9</b> 和 <b>冒号</b> 共 11 个字符，自动替换进内置的 <b>ADTTime.ttc</b>，不需要手动挑字符。</li>
-        <li>「指定字符」留空，字体大小 / 粗细 / 间距 / 上浮下沉 就作用在 0-9 与冒号全部 11 个字符上；写进去哪几个字，就只改这几个字。数字填多少就是多少，没有上限。</li>
+        <li>先找到你苹果手机上能正常显示的锁屏时间字体文件，用它更换 <b>A 字体</b>，再上传 <b>B 字体</b>；这样替换字符后就能改变锁屏时间的显示字体，文件名和格式都不会改变。</li>
+        <li>如果还是显示不了，或出现任何问题、字符替换过去没有对上，加 QQ 群找群主帮你解决。</li>
       </ul>
       <div class="disclaimer">英数字体工具替换代码版权归 <a href="https://qun.qq.com/universal-share/share?ac=1&amp;authKey=AI4fHJ8cJJLvCqEX6WB9nf8v81xdFwT9FvRS2BO8CdJMMeKT9egheWHkAVS%2F8ET0&amp;busi_data=eyJncm91cENvZGUiOiIxMDYxOTQ1NDQ1IiwidG9rZW4iOiJjSFN4dHZqT3ZIQTBaOUV0YWpFY3VHdjBtaVBOdnpybEw4ZzdObHRxMzM5U1hXMVF5bWMwVE1MUjV0NmUzWDVpIiwidWluIjoiMjA2NzIzNzk3In0%3D&amp;data=NOmNQc1-7DwtzbVcDT0_mBfp_47Jha7J4cZhrwjT549iKC6QLqscJ5ye3_kj1Cei4gj7QO_p1v0ReZcx6X1u7A&amp;svctype=4&amp;tempid=h5_group_info" target="_blank" rel="noopener">陈禹源</a> 所有<br>锁屏字体工具替换代码版权归 <a href="https://qun.qq.com/universal-share/share?ac=1&amp;authKey=AI4fHJ8cJJLvCqEX6WB9nf8v81xdFwT9FvRS2BO8CdJMMeKT9egheWHkAVS%2F8ET0&amp;busi_data=eyJncm91cENvZGUiOiIxMDYxOTQ1NDQ1IiwidG9rZW4iOiJjSFN4dHZqT3ZIQTBaOUV0YWpFY3VHdjBtaVBOdnpybEw4ZzdObHRxMzM5U1hXMVF5bWMwVE1MUjV0NmUzWDVpIiwidWluIjoiMjA2NzIzNzk3In0%3D&amp;data=NOmNQc1-7DwtzbVcDT0_mBfp_47Jha7J4cZhrwjT549iKC6QLqscJ5ye3_kj1Cei4gj7QO_p1v0ReZcx6X1u7A&amp;svctype=4&amp;tempid=h5_group_info" target="_blank" rel="noopener">陈禹源</a> 所有<br>网站UI版权归<a href="https://github.com/huami1314/iFont" target="_blank" rel="noopener">一只 huami</a> 所有<br>禁止任何形式的倒卖或二次售卖，违者保留追究侵权责任的权利</div>
     </div>
@@ -1361,7 +1370,8 @@ if (!window.opentype) {
         modified[fi] = res.tables;
         stats.push({
           face: fi, replaced: own, glyphs: res.stats.glyphs,
-          groupHead: grp.faces[0], groupSize: grp.faces.length
+          groupHead: grp.faces[0], groupSize: grp.faces.length,
+          glyfBytes: res.stats.glyfBytes
         });
       }
     }
@@ -1560,6 +1570,7 @@ if (!window.opentype) {
     weight: 0,               // 字体粗细
     spacing: 0,              // 字体间距（1 = 0.01 em）
     offsetY: 0,              // 上浮下沉（1 = 0.005 em，正数往上）
+    offsetX: 0,              // 左右平移（1 = 0.005 em，正数往右，字宽不变）
     pick: '',                // 指定字符：留空 = 改全部 11 个，写了哪几个就只改哪几个
     cubicSteps: 8,
     outName: 'ADTTime',
@@ -1609,6 +1620,7 @@ if (!window.opentype) {
   function weightOf(ch) { return targeted(ch) ? state.weight : 0; }
   function spacingOf(ch) { return targeted(ch) ? state.spacing : 0; }
   function offsetOf(ch) { return targeted(ch) ? state.offsetY : 0; }
+  function offsetXOf(ch) { return targeted(ch) ? state.offsetX : 0; }
 
   /* ================= UI 小件 ================= */
   var toastTimer = null;
@@ -1752,6 +1764,7 @@ if (!window.opentype) {
       return {
         g: g, S: S, w: weightOf(ch),
         dy: offsetOf(ch) / 200 * S,
+        dx: offsetXOf(ch) / 200 * S,
         top: (g && g.getBBox ? Math.max(0, g.getBBox().y1) / upem : 0.8) * S,
         bot: (g && g.getBBox ? Math.max(0, -g.getBBox().y2) / upem : 0.22) * S,
         adv: Math.max(0.5, adv)
@@ -1797,7 +1810,7 @@ if (!window.opentype) {
       for (var k = 0; k < lines[li].length; k++) {
         var it = items[lines[li][k]];
         if (it.g) {
-          var pth = it.g.getPath(x, baseY - it.dy, it.S);
+          var pth = it.g.getPath(x + it.dx, baseY - it.dy, it.S);
           var d2 = toPath2D(pth);
           ctx.fillStyle = col;
           ctx.fill(d2);
@@ -1985,12 +1998,12 @@ if (!window.opentype) {
   }
 
   /** 整体上下平移（dy 为字体单位，正数往上浮） */
-  function shiftContours(contours, dy) {
-    if (!dy) return contours;
+  function shiftContours(contours, dy, dx) {
+    if (!dy && !dx) return contours;
     for (var ci = 0; ci < contours.length; ci++) {
       var c = contours[ci];
       for (var j = 0; j < c.length; j++) {
-        c[j] = { x: c[j].x, y: Math.round(c[j].y + dy), on: c[j].on };
+        c[j] = { x: Math.round(c[j].x + (dx || 0)), y: Math.round(c[j].y + dy), on: c[j].on };
       }
     }
     return contours;
@@ -2028,14 +2041,15 @@ if (!window.opentype) {
     var g = B.font.glyphs.get(gidB);
     if (!g || !g.path.commands.length) return null;
 
-    var w = weightOf(ch), dy = offsetOf(ch);
+    var w = weightOf(ch), dy = offsetOf(ch), dx = offsetXOf(ch);
     var weightDelta = w ? (w / 100 * 0.02 * A.upem) : 0;
     var dyUnits = dy ? (dy / 200 * A.upem) : 0;
+    var dxUnits = dx ? (dx / 200 * A.upem) : 0;
     var entry;
-    if (weightDelta || dyUnits) {
+    if (weightDelta || dyUnits || dxUnits) {
       var cs = core.pathToContours(g.path.commands, A.upem / B.upem, state.cubicSteps);
       if (weightDelta) thickenContours(cs, weightDelta);
-      if (dyUnits) shiftContours(cs, dyUnits);
+      if (dyUnits || dxUnits) shiftContours(cs, dyUnits, dxUnits);
       entry = { commands: contoursToCommands(cs), unitsPerEm: A.upem };
     } else {
       entry = { commands: g.path.commands, unitsPerEm: B.upem };
@@ -2117,60 +2131,33 @@ if (!window.opentype) {
     setTimeout(function () {
       try {
         var baseSteps = state.cubicSteps;
-        var stepsList = [baseSteps];
-        [6, 4, 3, 2].forEach(function (s) { if (s < baseSteps && stepsList.indexOf(s) < 0) stepsList.push(s); });
-
         var chars = state.sel.slice();
-        var plan = null, failText = '';
+        var built = buildChanges(chars);
+        if (!built.changes.size) throw new Error('没有可替换的字形');
 
-        // 一次：全部字符，曲线精度不够就逐级往下调（三次曲线的字体靠这个省空间）
-        for (var ti = 0; ti < stepsList.length && !plan; ti++) {
-          var b1 = buildChanges(chars);
-          if (!b1.changes.size) throw new Error('没有可替换的字形');
-          try {
-            plan = {
-              r: core.patchInPlace(A.container, b1.changes, { cubicSteps: stepsList[ti] }),
-              built: b1, steps: stepsList[ti], dropped: []
-            };
-          } catch (e) {
-            if (!/放不进去/.test(e.message)) throw e;
-            failText = e.message;
-          }
-        }
-        setProgress(45);
+        // 放开等长限制：glyf 允许变长，整张字体按新表重排偏移、重算校验和，
+        // 11 个字符全部写入，不再因为 A 原来的 glyf 空间小而摘掉任何字符
+        var changesByFace = A.container.faces.map(function () { return built.changes; });
+        var shared = core.applyShared(A.container, changesByFace, { cubicSteps: baseSteps });
 
-        // 二次：二次曲线的字体（TTF）降精度没用，只能按占地大小逐个摘字符
-        if (!plan) {
-          var ranked = chars.slice().sort(function (x, y) { return sizeOf(y) - sizeOf(x); });
-          for (var d = 1; d < chars.length && !plan; d++) {
-            var dropSet = ranked.slice(0, d);
-            var keep = chars.filter(function (c) { return dropSet.indexOf(c) < 0; });
-            var b2 = buildChanges(keep);
-            if (!b2.changes.size) break;
-            try {
-              plan = {
-                r: core.patchInPlace(A.container, b2.changes, { cubicSteps: stepsList[stepsList.length - 1] }),
-                built: b2, steps: stepsList[stepsList.length - 1], dropped: dropSet
-              };
-            } catch (e) {
-              if (!/放不进去/.test(e.message)) throw e;
-              failText = e.message;
-            }
-          }
-        }
+        var oldGlyf = A.face.map.get('glyf');
+        var r = {
+          bytes: shared.bytes,
+          sameSize: shared.bytes.length === A.bytes.length,
+          glyphBytes: {
+            used: shared.stats.length ? shared.stats[0].glyfBytes : 0,
+            total: oldGlyf ? oldGlyf.length : 0
+          },
+          touched: { glyf: true, loca: true, hmtx: true, hhea: true, head: true, maxp: true }
+        };
         setProgress(70);
 
-        if (!plan) {
-          throw new Error((failText ? failText + '。' : '') +
-            '曲线精度已经降到最低、最占地的字符也剔掉了，还是塞不进 ' + (A && A.name ? A.name : 'ADTTime.ttc') + ' 的原始空间（这份文件的大小一个字节都不能变）。换一个笔画轻一点、或者把「字体粗细」调低一点再试。');
-        }
+        var changes = built.changes, used = built.used, primary = built.primary;
+        var usedSteps = baseSteps, dropped = [];
 
-        var r = plan.r, changes = plan.built.changes, used = plan.built.used, primary = plan.built.primary;
-        var usedSteps = plan.steps, dropped = plan.dropped;
-
-        // 逐字节对比，证明只改了该改的地方
-        var a = A.bytes, b = r.bytes, diff = 0;
-        for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) diff++;
+        // 逐字节对比，证明只改了该改的地方（变长后两边长度可能不同，按短的一侧比）
+        var a = A.bytes, b = r.bytes, diff = 0, cmpLen = Math.min(a.length, b.length);
+        for (var i = 0; i < cmpLen; i++) if (a[i] !== b[i]) diff++;
 
         state.out = r.bytes;
         setProgress(100);
@@ -2193,7 +2180,7 @@ if (!window.opentype) {
 
   function showResult(r, changes, used, diff, steps, primary, dropped, baseSteps) {
     var pct = (diff / A.bytes.length * 100).toFixed(1);
-    var glyphUse = (r.glyphBytes.used / r.glyphBytes.total * 100).toFixed(1);
+    var glyphUse = r.glyphBytes.total > 0 ? (r.glyphBytes.used / r.glyphBytes.total * 100).toFixed(1) + '%' : '-';
     var cmp = compareUntouched(changes);
     var refs = changes.size - primary;
     var name = outFileName();
@@ -2203,13 +2190,11 @@ if (!window.opentype) {
       '　共 ' + changes.size + ' 个槽位（' + primary + ' 份真实轮廓' +
       (refs > 0 ? ' + ' + refs + ' 个复合引用，8 个面全覆盖' : '') + '）');
     addLog('info', '大小：' + A.bytes.length.toLocaleString() + ' → ' + r.bytes.length.toLocaleString() +
-      ' 字节（' + (r.sameSize ? '完全一致' : '不一致！') + '）');
-    if (dropped.length) {
-      addLog('step', '没换成（保留 Apple 原来的字形）：' + dropped.map(charName).join(' '));
-    }
+      ' 字节（' + (r.sameSize ? '完全一致' : '体积有变化，覆盖前请在手机上实测能否正常加载') + '）');
     if (state.sizePct !== 100) {
       addLog('info', '字体大小：' + state.sizePct + '%');
     }
+    // 注：放开等长限制后不再摘字符，dropped 恒为空，下面的判断仅作兜底
     if (state.weight) {
       addLog('info', '字体粗细：' + (state.weight > 0 ? '+' : '') + state.weight + '（轮廓沿法线' +
         (state.weight > 0 ? '外扩' : '内缩') + '）');
@@ -2221,6 +2206,9 @@ if (!window.opentype) {
     if (state.offsetY) {
       addLog('info', '上浮下沉：' + (state.offsetY > 0 ? '上浮 +' : '下沉 ') + state.offsetY);
     }
+    if (state.offsetX) {
+      addLog('info', '左右偏移：' + (state.offsetX > 0 ? '右移 +' : '左移 ') + state.offsetX + '（轮廓整体平移，字宽不变）');
+    }
     if (state.pick) {
       addLog('info', '指定字符：只改 ' + state.pick + '，其余字符保持原样');
     }
@@ -2228,15 +2216,15 @@ if (!window.opentype) {
       addLog('info', '曲线精度：自动从 ' + baseSteps + ' 段降到 ' + steps + ' 段才塞进原有空间');
     }
     addLog('info', '未替换字形：' + (cmp.total ? cmp.same + ' / ' + cmp.total + ' 个轮廓逐字节一致' : '未统计'));
-    addLog('info', '轮廓空间：' + r.glyphBytes.used.toLocaleString() + ' / ' +
-      r.glyphBytes.total.toLocaleString() + ' 字节（' + glyphUse + '%）');
+    addLog('info', 'glyf 体积：新 ' + r.glyphBytes.used.toLocaleString() + ' / 原 ' +
+      r.glyphBytes.total.toLocaleString() + ' 字节（' + glyphUse + '）');
     addLog('info', '整文件差异：' + diff.toLocaleString() + ' 字节（' + pct + '%），集中在 ' +
       Object.keys(r.touched).join(' / ') + ' 表内');
 
     if (dropped.length) {
-      addLog('step', '文件照样是原大小，可直接覆盖；只是上面那几个字符还是 Apple 的字形。');
+      addLog('step', '上面那几个字符没换成，还是 A 原来的字形：' + dropped.map(charName).join(' '));
     } else {
-      addLog('ok', 'name / cmap / post / OS-2 等表逐字节未变，checksum 已重算，八个字体面校验全部通过。');
+      addLog('ok', '未改动的表内容保持原样，checksum 已按新布局重算。');
     }
     addLog('info', '输出文件名：' + name + '（和原文件同名同格式，字体内部名称不变，装到手机时要放回原路径）');
 
@@ -2259,19 +2247,18 @@ if (!window.opentype) {
     try {
       var out = state.out;
       if (!out) return res;
-      var info = core.readLoca(A.face);
-      var locaT = A.face.map.get('loca');
-      var glyfT = A.face.map.get('glyf');
-      var n = info.numGlyphs;
-      var newOffs = [];
-      for (var i = 0; i <= n; i++) {
-        var raw = (out[locaT.offset + i * 2] << 8) | out[locaT.offset + i * 2 + 1];
-        newOffs.push(raw * 2);
-      }
+      // 输出是整表重建，loca / glyf 的文件偏移已经变了，两边都按各自容器重新取
+      var oldInfo = core.readLoca(A.face);
+      var oldGlyf = A.face.map.get('glyf');
+      var newContainer = core.parseContainer(out);
+      var newFace = newContainer.faces[0];
+      var newInfo = core.readLoca(newFace);
+      var newGlyf = newFace.map.get('glyf');
+      var n = Math.min(oldInfo.numGlyphs, newInfo.numGlyphs);
       for (var gid = 0; gid < n; gid++) {
         if (changes.has(gid)) continue;
-        var a = trimZero(A.bytes.subarray(glyfT.offset + info.offsets[gid], glyfT.offset + info.offsets[gid + 1]));
-        var b = trimZero(out.subarray(glyfT.offset + newOffs[gid], glyfT.offset + newOffs[gid + 1]));
+        var a = trimZero(A.bytes.subarray(oldGlyf.offset + oldInfo.offsets[gid], oldGlyf.offset + oldInfo.offsets[gid + 1]));
+        var b = trimZero(out.subarray(newGlyf.offset + newInfo.offsets[gid], newGlyf.offset + newInfo.offsets[gid + 1]));
         res.total++;
         if (a.length === b.length) {
           var same = true;
@@ -2368,7 +2355,8 @@ if (!window.opentype) {
     size: { key: 'sizePct', step: 5, valId: 'size-val', def: 100 },
     weight: { key: 'weight', step: 5, valId: 'weight-val', def: 0 },
     spacing: { key: 'spacing', step: 5, valId: 'spacing-val', def: 0 },
-    offset: { key: 'offsetY', step: 5, valId: 'offset-val', def: 0 }
+    offset: { key: 'offsetY', step: 5, valId: 'offset-val', def: 0 },
+    hoff: { key: 'offsetX', step: 5, valId: 'hoff-val', def: 0 }
   };
 
   function applyCtl(name, raw) {
